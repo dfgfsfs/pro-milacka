@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
 <title>Pět minut do půlnoci</title>
-<meta name="claude:search" content="Hra pro miláčka: hodiny se zasekly ve 23:55 a nový rok začne, až je hráčka rozjede. Pět miniher za pět minut: trefování ručičky, hádání slova, rozsvěcení oken do tvaru srdce, vedení červené nitě a zrcadlové bludiště pro dva. Na konci odbije půlnoc a ukáže se přání. Tmavě višňová stránka s velkým ciferníkem; úniková hra, minihry, novoroční dárek.">
+<meta name="claude:search" content="Hra pro miláčka: hodiny se zasekly ve 23:55 a nový rok začne, až je hráčka rozjede. Uvítací obrazovka s nočním městem a lampiony, pak pět miniher za pět minut: trefování ručičky, hádání slova, rozsvěcení oken do tvaru srdce, vedení červené nitě a zrcadlové bludiště pro dva. Po výhře běží odpočet a o skutečné půlnoci na Nový rok 2027 se odemkne přání. Tmavě višňová stránka s velkým ciferníkem; úniková hra, minihry, novoroční dárek.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Nunito:wght@500;800&display=swap">
 <style>
@@ -47,19 +47,47 @@ canvas,#ring{display:block;width:100%;touch-action:none;border-radius:16px;backg
 .pad{display:grid;grid-template-columns:repeat(3,60px);gap:6px;justify-content:center;margin-top:12px}
 .pad button{padding:0;min-height:50px;border-radius:12px;background:#6b1b3d;color:#ffeede;font-size:22px}
 #end p{text-align:left;font-size:18px}
+#hi{position:fixed;inset:0;z-index:20;overflow:hidden;background:#6b1040;display:flex;flex-direction:column;justify-content:space-between;align-items:center;text-align:center;padding:clamp(34px,8vh,80px) 24px clamp(26px,5vh,48px);transition:opacity .7s}
+#hi.bye{opacity:0;pointer-events:none}
+#hi svg{position:absolute;inset:0;width:100%;height:100%}
+@media(min-aspect-ratio:7/10){#hi{background:linear-gradient(#1c0312,#6b1040 55%,#ff6f7f)}#hi svg{left:50%;width:56vh;transform:translateX(-50%)}}
+#hi div,#hi button{position:relative}#hi div{max-width:400px}
+#hi h1{font-size:clamp(38px,11vw,54px)}#hi p{font-size:19px;margin:14px 0 0}
+#hi button{min-width:220px;min-height:60px;font-size:20px;border-radius:30px}
+#lan g{animation:up 16s linear infinite}
+@keyframes up{0%{transform:translateY(760px)}100%{transform:translateY(-80px)}}
+@media(prefers-reduced-motion:reduce){#lan g{animation-play-state:paused}#hi{transition:none}}
 #hp{font-size:19px;margin-bottom:22px}
+#wait{font:400 clamp(44px,14vw,60px)/1 Limelight,Georgia,serif;color:#ff4f7b;font-variant-numeric:tabular-nums;margin:22px 0}
 #debt{color:#8fd3ff;font-weight:800}
 #boom{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:none;border-radius:0;z-index:9}
 @media(prefers-reduced-motion:reduce){#hh,#mh{transition:none}}
 </style>
 </head>
 <body>
+<section id="hi">
+  <svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c0312"/><stop offset=".55" stop-color="#6b1040"/><stop offset="1" stop-color="#ff6f7f"/></linearGradient>
+    <radialGradient id="gl"><stop offset="0" stop-color="#ffd9c4" stop-opacity=".55"/><stop offset="1" stop-color="#ffd9c4" stop-opacity="0"/></radialGradient></defs>
+    <rect width="400" height="800" fill="url(#sk)"/><g id="hs"></g>
+    <circle cx="200" cy="475" r="190" fill="url(#gl)"/>
+    <path d="M200 580C70 490 100 385 160 385C183 385 195 400 200 415C205 400 217 385 240 385C300 385 330 490 200 580Z" fill="#ffeede"/>
+    <g id="far" fill="#7d1a48"></g><g id="near"></g>
+    <path d="M90 690H310V800H90Z" fill="#1c0312"/><path d="M80 680H320V694H80Z" fill="#3a0a22"/>
+    <g fill="#1c0312"><circle cx="181" cy="605" r="14"/><path d="M158 682Q156 622 181 620Q204 622 203 682Z"/><path d="M203 682Q198 632 218 630Q242 632 240 682Z"/><circle cx="214" cy="616" r="13"/><path d="M203 613Q204 600 216 601Q231 602 230 620L233 652H220L222 616Z"/></g>
+    <path d="M168 619Q181 628 195 619V627Q181 635 168 627Z" fill="#8fd3ff"/><path d="M203 629Q215 636 227 629V636Q215 643 203 636Z" fill="#ff4f7b"/>
+    <g id="lan"></g>
+  </svg>
+  <div><h1>Pro mého miláčka</h1><p>Dneska v noci je na obloze místo i pro nás dva. Pojď, něco jsem ti připravil.</p></div>
+  <button id="enter" type="button">Jdu za tebou</button>
+</section>
 <main>
   <section id="home">
     <h1 id="ht">Miláčku, zasekl se čas</h1>
     <svg id="dial" viewBox="0 0 240 240" role="img" aria-label="Ciferník hodin"><circle cx="120" cy="120" r="118" fill="#ff4f7b"/><circle cx="120" cy="120" r="106" fill="#ffeede"/><g id="nums"></g>
       <rect id="hh" x="115" y="66" width="10" height="62" rx="5" fill="#2b0616"/><rect id="mh" x="117" y="32" width="6" height="96" rx="3" fill="#c21f4e"/><path d="M120 132C98 116 107 104 120 113C133 104 142 116 120 132Z" fill="#c21f4e"/></svg>
     <p id="hp"></p>
+    <p id="wait" role="timer" hidden></p>
     <button id="play" type="button"></button>
   </section>
   <section id="game" hidden>
@@ -175,11 +203,21 @@ const T=[
 ['Je 23:58, celý dům svítí!','Přesně tohle děláš se mnou, miláčku. Přijdeš a najednou je všude světlo. I ve dnech, kdy bych sám nenašel ani vypínač.'],
 ['Je 23:59, nit drží!','Provedla jsi ji až ke mně. A kdyby to někdy bylo úzké i doopravdy, já svůj konec nepustím. To ti slibuju.'],
 ['Šťastný nový rok, miláčku!','Našla jsi mě. A já jsem našel tebe, což je to nejlepší, co se mi kdy povedlo.']];
+const NY=new Date(2027,0,1).getTime(),left=()=>location.hash==='#konec'?0:Math.max(0,Math.ceil((NY-Date.now())/1000));let tm;
+const count=()=>{const s=left();if(!s){home();return}const z=n=>String(n).padStart(2,'0');$('wait').textContent=`${s/3600|0}:${z(s%3600/60|0)}:${z(s%60)}`;tm=setTimeout(count,250)};
+{let q=7;const R=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<9;i++)R();
+$('hs').innerHTML=[...Array(60)].map(()=>`<circle cx="${R()*400|0}" cy="${R()*430|0}" r="${(R()*1.3+.4).toFixed(1)}" fill="#fff" opacity="${(R()*.6+.3).toFixed(1)}"/>`).join('');
+$('far').innerHTML=[...Array(12)].map((_,i)=>{const h=110+R()*110|0;return `<rect x="${i*36-14}" y="${800-h}" width="37" height="${h}"/>`}).join('');
+$('near').innerHTML=[-20,42,306,362].map(x=>{const h=190+R()*90|0;let o=`<rect x="${x}" y="${800-h}" width="60" height="${h}" fill="#3a0a22"/>`;for(let y=812-h;y<790;y+=22)for(let k=0;k<3;k++)o+=`<rect x="${x+9+k*16}" y="${y}" width="9" height="12" fill="${R()<.5?'#ffd08a':'#5c1533'}"/>`;return o}).join('');
+$('lan').innerHTML=[[50,1],[112,.6],[290,.75],[348,1.1],[232,.5],[20,.55],[380,.6]].map(([x,k],i)=>`<g style="animation-delay:${-i*2.3-1}s;animation-duration:${(17/k**.5).toFixed(1)}s"><g style="animation:none" transform="translate(${x} 0) scale(${k})"><path d="M-14 0Q-19-32 0-34Q19-32 14 0Z" fill="#ff9d5c"/><path d="M-8 0Q-10-22 0-24Q10-22 8 0Z" fill="#ffe2a8"/><path d="M-14 0H14V4H-14Z" fill="#a83a3a"/></g></g>`).join('');
+$('hi').hidden=st.n>0||location.hash==='#konec';
+$('enter').addEventListener('click',()=>{$('hi').classList.add('bye');setTimeout(()=>$('hi').hidden=true,750)})}
 const pus=n=>n===1?'1 pusu':n<5?`${n} pusy`:`${n} pus`;
-const home=()=>{stop();stop=()=>{};const e=st.n===5;$('game').hidden=true;$('home').hidden=false;$('end').hidden=!e;$('play').hidden=e;
-  $('ht').textContent=T[st.n][0];$('hp').textContent=T[st.n][1];$('play').textContent=st.n===4?'Hrát o poslední minutu':st.n?'Hrát o další minutu':'Rozjet hodiny';
-  const m=55+st.n;setTimeout(()=>{$('mh').style.transform=`rotate(${m*6}deg)`;$('hh').style.transform=`rotate(${330+m/2}deg)`},60);
-  $('debt').textContent=st.d?`Účet za vykoupení: dlužíš mi ${pus(st.d)}. Vybírám osobně.`:'Bez jediného vykoupení! Teď dlužím pusu já tobě.';scrollTo(0,0);if(e)boom()};
+const home=()=>{stop();stop=()=>{};clearTimeout(tm);const all=st.n===5,e=all&&!left(),wt=all&&!e;$('wait').hidden=!wt;$('game').hidden=true;$('home').hidden=false;$('end').hidden=!e;$('play').hidden=all;
+  $('ht').textContent=wt?'Zvládla jsi to, miláčku!':T[st.n][0];$('hp').textContent=wt?'Hodiny zase běží a všech pět minut je tvých. Na půlnoc si ale musíme počkat oba. Vrať se sem, až to tu dojde na nulu, něco tu na tebe čeká.':T[st.n][1];$('play').textContent=st.n===4?'Hrát o poslední minutu':st.n?'Hrát o další minutu':'Rozjet hodiny';
+  const m=wt?59:55+st.n;setTimeout(()=>{$('mh').style.transform=`rotate(${m*6}deg)`;$('hh').style.transform=`rotate(${330+m/2}deg)`},60);
+  $('debt').textContent=st.d?`Účet za vykoupení: dlužíš mi ${pus(st.d)}. Vybírám osobně.`:'Bez jediného vykoupení! Teď dlužím pusu já tobě.';scrollTo(0,0);if(e)boom();if(wt)count()};
+addEventListener('hashchange',home);
 const win=()=>{stop();stop=()=>{};[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.4),i*120));st.n++;fails=0;save();stat('Minuta je tvoje!');setTimeout(home,900)};
 const lose=m=>{fails++;$('mt').textContent=m;$('kiss').hidden=fails<3;$('msg').hidden=false;tone(160,.5)};
 const start=()=>{stop();const g=G[st.n];$('home').hidden=$('end').hidden=true;$('game').hidden=false;$('msg').hidden=true;$('gt').textContent=g.t;$('gr').textContent=g.r;stat('');$('body').replaceWith(Object.assign(document.createElement('div'),{id:'body'}));stop=g.go($('body'),win,lose)};
