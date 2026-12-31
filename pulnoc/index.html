@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Pět minut do půlnoci</title>
+<meta name="claude:search" content="Hra pro miláčka: hodiny se zasekly ve 23:55 a nový rok začne, až je hráčka rozjede. Pět miniher za pět minut: trefování ručičky, hádání slova, rozsvěcení oken do tvaru srdce, vedení červené nitě a zrcadlové bludiště pro dva. Na konci odbije půlnoc a ukáže se přání. Tmavě višňová stránka s velkým ciferníkem; úniková hra, minihry, novoroční dárek.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Nunito:wght@500;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color-scheme:dark;background:#2b0616;color:#ffeede;font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{max-width:460px;margin:auto;padding:26px 16px 40px;text-align:center;min-height:100vh;min-height:100svh}
+h1,h2{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,9vw,44px)}h2{font-size:31px}
+p{margin:12px 0}
+#dial{width:min(76vw,320px);display:block;margin:22px auto 14px}
+#dial text{font:400 21px Limelight,Georgia,serif;fill:#2b0616;text-anchor:middle}
+#hh,#mh{transition:transform 1.4s cubic-bezier(.5,1.6,.5,1);transform-origin:120px 120px}
+button{font:800 17px Nunito,system-ui,sans-serif;min-height:52px;padding:10px 28px;border:0;border-radius:26px;background:#ff4f7b;color:#2b0616;cursor:pointer;touch-action:manipulation}
+button.low{background:none;color:#ffb3c4;text-decoration:underline;padding:10px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#area{position:relative;margin:16px auto 8px;user-select:none;-webkit-user-select:none}
+#stat{font-weight:800;color:#8fd3ff;min-height:26px;margin:8px 0}
+#msg{position:absolute;inset:0;z-index:5;background:#2b0616f2;display:grid;place-content:center;gap:14px;padding:16px;border-radius:16px}
+#msg p{margin:0;font-size:20px;font-weight:800}
+canvas,#ring{display:block;width:100%;touch-action:none;border-radius:16px;background:#4a0d29}
+#tap{display:block;margin:16px auto 0;min-width:180px;min-height:64px;font-size:22px;border-radius:32px}
+#ring{max-width:320px;margin:auto;border-radius:50%;cursor:pointer}
+.word{display:grid;grid-template-columns:repeat(5,48px);gap:6px;justify-content:center}
+.word i{height:48px;border-radius:8px;background:#4a0d29;font:800 24px/48px Nunito,system-ui,sans-serif}
+.word .g{background:#ff4f7b;color:#2b0616}.word .y{background:#8fd3ff;color:#2b0616}.word .n{background:#6d4454}
+.keys{margin-top:14px}.keys div{display:flex;gap:4px;justify-content:center;margin-bottom:6px}
+.keys button{flex:1;max-width:40px;min-height:46px;padding:0;border-radius:7px;background:#6b1b3d;color:#ffeede;font-size:16px}
+.keys button.w{max-width:74px;flex:1.8;font-size:14px}
+.keys .g{background:#ff4f7b;color:#2b0616}.keys .y{background:#8fd3ff;color:#2b0616}.keys .n{background:#3a1a28;color:#a98593}
+.roof{width:min(84%,310px);height:44px;margin:auto;background:#ff4f7b;clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
+.house{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-width:290px;margin:auto;padding:16px;background:#6b1b3d;border-radius:0 0 12px 12px}
+.house button{position:relative;aspect-ratio:1;min-height:0;padding:0;border-radius:8px;background:#22040f}
+.house .h{box-shadow:0 0 0 3px #ff4f7b}.house .on{background:#ffeede}
+.house .tip::after{content:"";position:absolute;inset:36%;border-radius:50%;background:#3fa9ea}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-width:372px;margin:auto;touch-action:none}
+.grid i{aspect-ratio:1;border-radius:7px;background:#5c1533;font:800 16px Nunito,system-ui,sans-serif;display:grid;place-items:center}
+.grid .wall{background:#ffeede}.grid .hole{background:#0d0107;border-radius:50%}
+.grid .t{background:#ff4f7b;color:#2b0616;border-radius:50%}.grid .j{background:#8fd3ff;color:#2b0616;border-radius:50%}
+.pad{display:grid;grid-template-columns:repeat(3,60px);gap:6px;justify-content:center;margin-top:12px}
+.pad button{padding:0;min-height:50px;border-radius:12px;background:#6b1b3d;color:#ffeede;font-size:22px}
+#end p{text-align:left;font-size:18px}
+#hp{font-size:19px;margin-bottom:22px}
+#debt{color:#8fd3ff;font-weight:800}
+#boom{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;background:none;border-radius:0;z-index:9}
+@media(prefers-reduced-motion:reduce){#hh,#mh{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <section id="home">
+    <h1 id="ht">Miláčku, zasekl se čas</h1>
+    <svg id="dial" viewBox="0 0 240 240" role="img" aria-label="Ciferník hodin"><circle cx="120" cy="120" r="118" fill="#ff4f7b"/><circle cx="120" cy="120" r="106" fill="#ffeede"/><g id="nums"></g>
+      <rect id="hh" x="115" y="66" width="10" height="62" rx="5" fill="#2b0616"/><rect id="mh" x="117" y="32" width="6" height="96" rx="3" fill="#c21f4e"/><path d="M120 132C98 116 107 104 120 113C133 104 142 116 120 132Z" fill="#c21f4e"/></svg>
+    <p id="hp"></p>
+    <button id="play" type="button"></button>
+  </section>
+  <section id="game" hidden>
+    <h2 id="gt"></h2>
+    <p id="gr"></p>
+    <div id="area"><div id="body"></div><div id="msg" hidden><p id="mt"></p><button id="retry" type="button">Zkusit znovu</button><button id="kiss" type="button" class="low">Vykoupit se pusou</button></div></div>
+    <p id="stat" aria-live="polite"></p>
+  </section>
+  <section id="end" hidden>
+    <p>Rozjela jsi čas, miláčku. Bylo to schválně těžké, protože nic, co za to stojí, není zadarmo. Kromě mě, já jsem tvůj i bez výhry.</p>
+    <p>Do nového roku ti přeju, ať se směješ co nejčastěji, ať ti vychází, co si vymyslíš, a ať na nic nejsi sama. O to poslední se postarám já.</p>
+    <p>A kdyby se čas ještě někdy zasekl, ať je to zrovna ve chvíli, kdy tě držím.</p>
+    <p>Šťastný nový rok 2027. Miluju tě, miláčku ❤️</p>
+    <p id="debt"></p>
+    <button id="again" type="button" class="low">Hrát znovu od 23:55</button>
+  </section>
+</main>
+<canvas id="boom" aria-hidden="true"></canvas>
+<script>
+{
+const $=i=>document.getElementById(i),K='pet-minut';
+const LEVELS=[{"g":[".o...o.","....##o",".......","o......","....#..",".....#.","..#o..#"],"a":[4,6],"b":[2,2],"m":7},{"g":["#..o..o","....#..","o##.#..",".......","..#.#..",".#..oo#",".#...o."],"a":[4,0],"b":[4,6],"m":10},{"g":[".o...o.",".....#.",".o....#","...o...","#.#...#","..o#.#.",".o...##"],"a":[2,6],"b":[3,0],"m":13}];
+let st={n:0,d:0},fails=0,house,stop=()=>{},ac;
+try{const o=JSON.parse(localStorage.getItem(K));if(o&&o.n>=0&&o.n<=5)st={n:o.n|0,d:o.d|0}}catch{}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch{}};
+const tone=(f,t=.25)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)};
+const stat=t=>$('stat').textContent=t;
+$('nums').innerHTML=[...Array(12)].map((_,i)=>{const a=(i+1)*Math.PI/6;return `<text x="${120+88*Math.sin(a)}" y="${127-88*Math.cos(a)}">${i+1}</text>`}).join('');
+const heart=(x,a,b,s)=>{x.beginPath();x.moveTo(a,b+s*.9);x.bezierCurveTo(a-s*1.4,b,a-s*.7,b-s*.9,a,b-s*.25);x.bezierCurveTo(a+s*.7,b-s*.9,a+s*1.4,b,a,b+s*.9);x.fill()};
+const loop=f=>{let on=true,l=performance.now();const r=t=>{if(!on)return;const d=Math.min((t-l)/1000,.05);l=t;f(d);if(on)requestAnimationFrame(r)};requestAnimationFrame(r);return()=>on=false};
+
+const G=[
+{t:'Trefa na vteřinu',r:'Ťukni, když je ručička v růžovém poli. Dvanáctkrát po sobě. Pole se zmenšuje a ručička zrychluje.',go(el,win,lose){
+  el.innerHTML='<svg id="ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="78" fill="none" stroke="#6b1b3d" stroke-width="22"/><path id="zone" fill="none" stroke="#ff4f7b" stroke-width="22"/><rect id="hand" x="97.5" y="8" width="5" height="34" rx="2.5" fill="#fff"/><text id="cnt" x="100" y="117" text-anchor="middle" font-size="50" font-weight="800" fill="#ffeede">12</text></svg><button id="tap" type="button">Start</button>';
+  let a=0,dir=1,left=12,z=0,hw=.3,wasIn=false,go=false;
+  const T=Math.PI*2,df=()=>Math.atan2(Math.sin(a-z),Math.cos(a-z));
+  const put=()=>{hw=.3-(12-left)*.011;z=a+dir*(1.2+Math.random()*2.6);wasIn=false;const p=q=>`${100+78*Math.sin(q)} ${100-78*Math.cos(q)}`;$('zone').setAttribute('d',`M${p(z-hw)}A78 78 0 0 1 ${p(z+hw)}`)};
+  put();stat('Ťukat můžeš kamkoliv');
+  const h=loop(d=>{if(!go)return;a=(a+dir*(1.9+(12-left)*.1)*d)%T;$('hand').setAttribute('transform',`rotate(${a*180/Math.PI} 100 100)`);const i=Math.abs(df())<=hw+.07;if(wasIn&&!i){go=false;lose('Pozdě, miláčku!')}wasIn=i});
+  const hit=()=>{if(!$('msg').hidden)return;if(!go){if(left===12){go=true;$('tap').textContent='Teď!';stat('Ťukni, až bude v růžové')}return}
+    if(Math.abs(df())<=hw+.07){left--;$('cnt').textContent=left;tone(440+(12-left)*40);if(!left){go=false;win();return}dir=-dir;put()}else{go=false;lose('Vedle! A zase od začátku.')}};
+  const E=window.PointerEvent?'pointerdown':'touchstart',kd=e=>{if((e.code==='Space'||e.key==='Enter')&&!e.repeat&&$('msg').hidden){e.preventDefault();hit()}};
+  document.addEventListener(E,hit);document.addEventListener('keydown',kd);
+  return()=>{h();document.removeEventListener(E,hit);document.removeEventListener('keydown',kd)}}},
+{t:'Slovo pro nás dva',r:'Uhodni slovo na pět písmen, bez háčků a čárek. Růžová znamená správné místo, modrá jiné místo.',go(el,win,lose){
+  const W='SPOLU';let row=0,cur='';
+  el.innerHTML=`<div class="word">${'<i></i>'.repeat(30)}</div><div class="keys">${['QWERTZUIOP','ASDFGHJKL','<YXCVBNM>'].map(r=>`<div>${[...r].map(c=>c==='<'?'<button type="button" class="w" data-k="del">Smazat</button>':c==='>'?'<button type="button" class="w" data-k="ok">Hotovo</button>':`<button type="button" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}</div>`;
+  const cell=el.querySelectorAll('.word i'),R={n:1,y:2,g:3};stat('6 pokusů');let end=false;
+  const key=k=>{if(end)return;if(k==='del')cur=cur.slice(0,-1);else if(k==='ok'){
+      if(cur.length<5){stat('Chce to pět písmen');return}
+      const m=[...cur].map((c,i)=>c===W[i]?'g':''),rest=[...W].filter((c,i)=>cur[i]!==c);
+      [...cur].forEach((c,i)=>{if(!m[i]){const p=rest.indexOf(c);m[i]=p<0?'n':(rest.splice(p,1),'y')}
+        cell[row*5+i].className=m[i];const b=el.querySelector(`[data-k=${c}]`);if((R[m[i]]||0)>(R[b.className]||0))b.className=m[i]});
+      if(cur===W){end=true;win();return}
+      row++;cur='';stat(`Zbývá pokusů: ${6-row}`);
+      if(row===6){end=true;lose(fails?'Nápověda: jak chci být s tebou?':'Nápověda: začíná na S.')}return}
+    else if(cur.length<5)cur+=k;
+    for(let i=0;i<5;i++)cell[row*5+i].textContent=cur[i]||''};
+  el.querySelector('.keys').addEventListener('click',e=>{const k=e.target.dataset.k;if(k)key(k)});
+  const kd=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'){e.preventDefault();key('ok')}else if(e.key==='Backspace')key('del');else if(/^[a-z]$/i.test(e.key))key(e.key.toUpperCase())};
+  document.addEventListener('keydown',kd);return()=>document.removeEventListener('keydown',kd)}},
+{t:'Rozsviť mi okna',r:'Ťuknutí přepne okno i jeho sousedy nahoře, dole a po stranách. Svítit mají jen orámovaná okna, tak vznikne srdce. Máš 20 ťuknutí.',go(el,win,lose){
+  const H='.X.X.XXXXXXXXXX.XXX...X..',nb=i=>[i,i-5,i+5,i%5?i-1:-1,i%5<4?i+1:-1].filter(k=>k>=0&&k<25);
+  if(!fails||!house){house=new Set();while(house.size<5)house.add(Math.random()*25|0)}
+  const on=[...H].map(c=>c==='X'),need=new Set(house);let left=20,end=false;
+  const flip=i=>{nb(i).forEach(k=>on[k]=!on[k]);need.has(i)?need.delete(i):need.add(i)};
+  house.forEach(i=>nb(i).forEach(k=>on[k]=!on[k]));
+  const tips=[...house].slice(0,Math.min(fails,3));
+  el.innerHTML=`<div class="roof"></div><div class="house">${[...H].map((c,i)=>`<button type="button" data-w="${i}" aria-label="Okno ${i+1}"></button>`).join('')}</div>`;
+  const b=[...el.querySelectorAll('button')];
+  const draw=()=>{b.forEach((x,i)=>x.className=(on[i]?'on ':'')+(H[i]==='X'?'h ':'')+(tips.includes(i)&&need.has(i)?'tip':''));stat(`Zbývá ťuknutí: ${left}${tips.length?'. Okna s tečkou ti napovím':''}`)};
+  el.querySelector('.house').addEventListener('click',e=>{const i=e.target.dataset.w;if(end||i===undefined)return;flip(+i);left--;tone(300+i*18,.12);draw();
+    if(on.every((v,k)=>v===(H[k]==='X'))){end=true;win()}else if(!left){end=true;lose('Vypadly pojistky! Příště ti okno poradím.')}});
+  draw();return()=>{}}},
+{t:'Červená nit',r:'Veď naši nit ke mně. Drž prst a stoupá, pusť a klesá. Stěny se svírají, a když se jich dotkneš, nit praskne. Vydrž 30 sekund.',go(el,win,lose){
+  el.innerHTML='<canvas id="cv" style="height:400px"></canvas>';
+  const c=$('cv'),x=c.getContext('2d'),d=Math.min(devicePixelRatio||1,2),W=c.clientWidth,H=400,X=80,V=150,END=30;c.width=W*d;c.height=H*d;x.scale(d,d);
+  const p=Math.random()*6,q=Math.random()*6,mid=t=>{const k=Math.min(1,Math.max(0,t/4));return 200+k*(74*Math.sin(t*1.1+p)+34*Math.sin(t*2.2+q))},gap=t=>98-Math.min(1,Math.max(0,t/END))*44;
+  let t=0,y=200,vy=0,hold=false,go=false,over=false,trail=[];
+  const dn=e=>{e.preventDefault();hold=go=true},up=()=>hold=false,kd=e=>{if(e.code==='Space'){e.preventDefault();hold=go=true}},ku=e=>{if(e.code==='Space')hold=false};
+  c.addEventListener('pointerdown',dn);c.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('pointerup',up);addEventListener('pointercancel',up);document.addEventListener('keydown',kd);document.addEventListener('keyup',ku);
+  stat('Podrž prst a začni');
+  const h=loop(s=>{if(over)return;
+    if(go){t+=s;vy=Math.max(-230,Math.min(230,vy+(hold?-620:560)*s));y+=vy*s;trail.push([t,y]);if(trail.length>90)trail.shift();stat(`Ještě ${Math.max(0,Math.ceil(END-t))} s`)}
+    x.fillStyle='#ffeede';x.fillRect(0,0,W,H);x.fillStyle='#4a0d29';x.beginPath();
+    for(let i=0;i<=W+8;i+=8){const u=t+(i-X)/V;x.lineTo(i,mid(u)-gap(u))}for(let i=W+8;i>=-8;i-=8){const u=t+(i-X)/V;x.lineTo(i,mid(u)+gap(u))}x.fill();
+    x.strokeStyle='#ff4f7b';x.lineWidth=4;x.lineJoin='round';x.beginPath();x.moveTo(X-t*V-20,200);for(const[a,b]of trail)x.lineTo(X+(a-t)*V,b);x.lineTo(X,y);x.stroke();
+    const gx=X+(END-t)*V;if(gx<W+30){x.fillStyle='#8fd3ff';heart(x,gx,mid(END),20)}
+    x.save();x.translate(X,y);x.fillStyle='#ff4f7b';heart(x,0,0,13);x.restore();
+    if(go&&Math.abs(y-mid(t))>gap(t)-10){over=true;lose(`Prasklo to! Chybělo ${Math.max(1,Math.ceil(END-t))} s.`)}else if(t>=END){over=true;win()}});
+  return()=>{h();removeEventListener('pointerup',up);removeEventListener('pointercancel',up);document.removeEventListener('keydown',kd);document.removeEventListener('keyup',ku)}}},
+{t:'Najdi mě',r:'Ty jsi růžová, já modrý. Když jdeš do strany, jdu opačně. Nahoru a dolů jdeme spolu. Dostaň nás na jedno políčko a pozor na díry.',go(el,win,lose){
+  let lv=0,g,a,b,mv,busy=false;
+  el.innerHTML='<div class="grid"></div><div class="pad"><span></span><button type="button" data-d="0,-1" aria-label="Nahoru">↑</button><span></span><button type="button" data-d="-1,0" aria-label="Doleva">←</button><button type="button" data-d="0,1" aria-label="Dolů">↓</button><button type="button" data-d="1,0" aria-label="Doprava">→</button></div>';
+  const bd=el.querySelector('.grid'),at=(x,y)=>x<0||y<0||x>6||y>6?'#':g[y][x];
+  const draw=()=>{bd.innerHTML=g.map((r,y)=>[...r].map((c,x)=>{const T=a[0]===x&&a[1]===y,J=b[0]===x&&b[1]===y;return `<i class="${T?'t':J?'j':c==='#'?'wall':c==='o'?'hole':''}">${T&&J?'❤':T?'ty':J?'já':''}</i>`}).join('')).join('');stat(`Patro ${lv+1} ze 3, zbývá tahů: ${mv}`)};
+  const load=()=>{const L=LEVELS[lv];g=L.g;a=[...L.a];b=[...L.b];mv=L.m+6;busy=false;draw()};
+  const step=(dx,dy)=>{if(busy)return;const m=(p,x)=>at(p[0]+x,p[1]+dy)==='#'?p:[p[0]+x,p[1]+dy],A=m(a,dx),B=m(b,-dx);
+    const same=A+''===B+'',swap=A+''===b+''&&B+''===a+''&&A+''!==a+'';a=A;b=B;mv--;if(swap)b=a;draw();
+    if(at(...a)==='o'||at(...b)==='o'){busy=true;lose(at(...a)==='o'?'Spadla jsi, miláčku!':'Spadl jsem! Dávej na mě pozor.');return}
+    if(same||swap){busy=true;tone(784,.4);setTimeout(()=>{if(++lv===3)win();else load()},600);return}
+    if(!mv){busy=true;lose('Došly tahy. Zkus to kratší cestou.')}};
+  el.querySelector('.pad').addEventListener('click',e=>{const v=e.target.dataset.d;if(v)step(...v.split(',').map(Number))});
+  let s;bd.addEventListener('pointerdown',e=>{s=[e.clientX,e.clientY];bd.setPointerCapture(e.pointerId)});
+  bd.addEventListener('pointerup',e=>{if(!s)return;const x=e.clientX-s[0],y=e.clientY-s[1];s=null;if(Math.hypot(x,y)<24)return;Math.abs(x)>Math.abs(y)?step(Math.sign(x),0):step(0,Math.sign(y))});
+  const kd=e=>{const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){e.preventDefault();step(...k)}};
+  document.addEventListener('keydown',kd);load();return()=>document.removeEventListener('keydown',kd)}}
+];
+const T=[
+['Miláčku, zasekl se čas','Je 23:55 a nový rok nezačne, dokud hodiny nerozjedeš. Pět her, pět minut. Lehké to nebude.'],
+['Je 23:56, jsi skvělá!','Miláčku, máš přesnou ruku. Do mě ses trefila taky, a to ti tehdy stačil jeden úsměv.'],
+['Je 23:57, uhodla jsi to!','Spolu. To je moje nejoblíbenější slovo, protože jsi v něm ty. Ať nás v novém roce čeká cokoliv, chci to dělat právě takhle.'],
+['Je 23:58, celý dům svítí!','Přesně tohle děláš se mnou, miláčku. Přijdeš a najednou je všude světlo. I ve dnech, kdy bych sám nenašel ani vypínač.'],
+['Je 23:59, nit drží!','Provedla jsi ji až ke mně. A kdyby to někdy bylo úzké i doopravdy, já svůj konec nepustím. To ti slibuju.'],
+['Šťastný nový rok, miláčku!','Našla jsi mě. A já jsem našel tebe, což je to nejlepší, co se mi kdy povedlo.']];
+const pus=n=>n===1?'1 pusu':n<5?`${n} pusy`:`${n} pus`;
+const home=()=>{stop();stop=()=>{};const e=st.n===5;$('game').hidden=true;$('home').hidden=false;$('end').hidden=!e;$('play').hidden=e;
+  $('ht').textContent=T[st.n][0];$('hp').textContent=T[st.n][1];$('play').textContent=st.n===4?'Hrát o poslední minutu':st.n?'Hrát o další minutu':'Rozjet hodiny';
+  const m=55+st.n;setTimeout(()=>{$('mh').style.transform=`rotate(${m*6}deg)`;$('hh').style.transform=`rotate(${330+m/2}deg)`},60);
+  $('debt').textContent=st.d?`Účet za vykoupení: dlužíš mi ${pus(st.d)}. Vybírám osobně.`:'Bez jediného vykoupení! Teď dlužím pusu já tobě.';scrollTo(0,0);if(e)boom()};
+const win=()=>{stop();stop=()=>{};[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.4),i*120));st.n++;fails=0;save();stat('Minuta je tvoje!');setTimeout(home,900)};
+const lose=m=>{fails++;$('mt').textContent=m;$('kiss').hidden=fails<3;$('msg').hidden=false;tone(160,.5)};
+const start=()=>{stop();const g=G[st.n];$('home').hidden=$('end').hidden=true;$('game').hidden=false;$('msg').hidden=true;$('gt').textContent=g.t;$('gr').textContent=g.r;stat('');$('body').replaceWith(Object.assign(document.createElement('div'),{id:'body'}));stop=g.go($('body'),win,lose)};
+$('play').addEventListener('click',()=>{try{ac??=new AudioContext();ac.resume()}catch{}fails=0;start();scrollTo(0,0)});
+$('retry').addEventListener('click',start);
+$('kiss').addEventListener('click',()=>{st.d++;$('msg').hidden=true;win()});
+$('again').addEventListener('click',()=>{st={n:0,d:0};save();home()});
+const boom=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('boom'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;let P=[],t=0,nx=.4;
+  const h=loop(d=>{t+=d;if(t>nx&&t<14){nx=t+.55;const X=W*(.1+Math.random()*.8),Y=H*(.08+Math.random()*.45),col=['#ff4f7b','#8fd3ff','#ffeede','#c58bff'][Math.random()*4|0];for(let i=0;i<60;i++){const a=i/60*Math.PI*2;P.push({x:X,y:Y,l:1,col,vx:128*Math.sin(a)**3,vy:-(104*Math.cos(a)-40*Math.cos(2*a)-16*Math.cos(3*a)-8*Math.cos(4*a))})}}
+    x.clearRect(0,0,W,H);P=P.filter(p=>(p.l-=d*.6)>0);for(const p of P){p.vx*=1-d;p.vy=p.vy*(1-d)+30*d;p.x+=p.vx*d;p.y+=p.vy*d;x.globalAlpha=p.l;x.fillStyle=p.col;x.beginPath();x.arc(p.x,p.y,2.4,0,7);x.fill()}x.globalAlpha=1;if(t>16)h()});stop=()=>{h();x.clearRect(0,0,W,H)}};
+home();
+}
+</script>
+</body>
+</html>
